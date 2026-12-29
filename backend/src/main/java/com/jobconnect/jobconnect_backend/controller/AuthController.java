@@ -1,4 +1,3 @@
-
 package com.jobconnect.jobconnect_backend.controller;
 
 import com.jobconnect.jobconnect_backend.dto.AuthResponse;
@@ -10,12 +9,8 @@ import com.jobconnect.jobconnect_backend.dto.ResetPasswordRequest;
 import com.jobconnect.jobconnect_backend.service.AuthService;
 import com.jobconnect.jobconnect_backend.service.PasswordResetService;
 
-import com.jobconnect.jobconnect_backend.repository.UserRepository;
-import com.jobconnect.jobconnect_backend.entity.User;
-
 import jakarta.validation.Valid;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,19 +23,13 @@ public class AuthController {
 
     private final AuthService authService;
     private final PasswordResetService passwordResetService;
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
 
     public AuthController(
             AuthService authService,
-            PasswordResetService passwordResetService,
-            UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordResetService passwordResetService) {
 
         this.authService = authService;
         this.passwordResetService = passwordResetService;
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     // REGISTER
@@ -99,19 +88,6 @@ public class AuthController {
             );
 
         } catch (IllegalArgumentException exception) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(
-                            Map.of(
-                                    "message",
-                                    exception.getMessage()
-                            )
-                    );
-        }
-    }
-
-            } catch (IllegalArgumentException exception) {
 
             return ResponseEntity
                     .badRequest()
