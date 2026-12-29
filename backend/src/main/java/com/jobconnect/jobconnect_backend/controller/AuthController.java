@@ -6,7 +6,6 @@ import com.jobconnect.jobconnect_backend.dto.LoginRequest;
 import com.jobconnect.jobconnect_backend.dto.RegisterRequest;
 import com.jobconnect.jobconnect_backend.dto.ForgotPasswordRequest;
 import com.jobconnect.jobconnect_backend.dto.ResetPasswordRequest;
-import com.jobconnect.jobconnect_backend.dto.DirectPasswordResetRequest;
 
 import com.jobconnect.jobconnect_backend.service.AuthService;
 import com.jobconnect.jobconnect_backend.service.PasswordResetService;
