@@ -25,7 +25,8 @@ public class EmailService {
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${jobconnect.email.enabled:false}")
             boolean emailEnabled,
-            @Value("${spring.mail.username:}")
+                      @Value("${jobconnect.email.from:${spring.mail.username:}}")
+
             String fromEmail) {
 
         this.mailSenderProvider = mailSenderProvider;

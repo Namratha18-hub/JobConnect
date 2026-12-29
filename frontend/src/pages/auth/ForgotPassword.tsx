@@ -1,15 +1,9 @@
-
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { API_URL } from "../../services/api";
+import { Link } from "react-router-dom";
+import { forgotPassword } from "../../services/authService";
 
 export default function ForgotPassword() {
-  const navigate = useNavigate();
-
   const [email, setEmail] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,40 +12,13 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError("");
     setMessage("");
-
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
-    if (newPassword.length < 8) {
-      setError("Password must contain at least 8 characters.");
-      return;
-    }
-
     setLoading(true);
 
     try {
-            const response = await fetch(
-        `${API_URL}/api/auth/direct-reset-password`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, newPassword, confirmPassword }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Password reset failed.");
-        return;
-      }
-
-      setMessage("Password updated successfully! Redirecting...");
-      setTimeout(() => navigate("/login"), 1500);
+      const data = await forgotPassword({ email });
+      setMessage(data.message);
     } catch {
-      setError("Unable to connect to server.");
+      setError("Unable to send the reset link. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -77,7 +44,7 @@ export default function ForgotPassword() {
         </h1>
 
         <p className="mb-8 text-center text-sm text-slate-500">
-          Enter your registered email and create a new password.
+          Enter your registered email and we will send you a reset link.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -96,45 +63,6 @@ export default function ForgotPassword() {
             />
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              New Password
-            </label>
-            <input
-              type={showPassword ? "text" : "password"}
-              required
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Enter new password"
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Confirm Password
-            </label>
-            <input
-              type={showPassword ? "text" : "password"}
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm new password"
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-            />
-          </div>
-
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              checked={showPassword}
-              onChange={(e) => setShowPassword(e.target.checked)}
-              className="h-4 w-4 accent-indigo-600"
-            />
-            Show passwords
-          </label>
-
           {error && (
             <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-600">
               {error}
@@ -152,7 +80,7 @@ export default function ForgotPassword() {
             disabled={loading}
             className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-700 hover:to-violet-700 hover:shadow-indigo-500/40 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Updating Password..." : "Update Password"}
+            {loading ? "Sending..." : "Send Reset Link"}
           </button>
         </form>
 

@@ -5,6 +5,7 @@ import com.jobconnect.jobconnect_backend.dto.LoginRequest;
 import com.jobconnect.jobconnect_backend.dto.RegisterRequest;
 import com.jobconnect.jobconnect_backend.entity.User;
 import com.jobconnect.jobconnect_backend.entity.enums.AccountStatus;
+import com.jobconnect.jobconnect_backend.entity.enums.Role;
 import com.jobconnect.jobconnect_backend.repository.UserRepository;
 import com.jobconnect.jobconnect_backend.security.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,6 +34,10 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
+
+        if (request.getRole() == Role.ADMIN) {
+            throw new RuntimeException("Admin accounts cannot be self-registered");
+        }
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new RuntimeException("Email already registered");

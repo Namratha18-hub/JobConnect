@@ -112,43 +112,16 @@ public class AuthController {
         }
     }
 
-    // DIRECT PASSWORD RESET - LOCAL DEMO ONLY
-    @PostMapping("/direct-reset-password")
-    public ResponseEntity<Map<String, String>> directResetPassword(
-            @Valid @RequestBody DirectPasswordResetRequest request) {
+            } catch (IllegalArgumentException exception) {
 
-        // Confirm passwords
-        if (!request.getNewPassword()
-                .equals(request.getConfirmPassword())) {
-
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", "Passwords do not match.")
-            );
+            return ResponseEntity
+                    .badRequest()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    exception.getMessage()
+                            )
+                    );
         }
-
-        // Find registered user
-        User user = userRepository.findByEmailIgnoreCase(
-                request.getEmail().trim()
-        ).orElse(null);
-
-        if (user == null) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", "Email address not found.")
-            );
-        }
-
-        // Encrypt and update password
-        user.setPassword(
-                passwordEncoder.encode(request.getNewPassword())
-        );
-
-        userRepository.save(user);
-
-        return ResponseEntity.ok(
-                Map.of(
-                        "message",
-                        "Password updated successfully! Please login."
-                )
-        );
     }
 }
